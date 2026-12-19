@@ -45,8 +45,49 @@ class InMemoryZoneStore:
     _zones: List[Dict[str, Any]] = []
 
     @classmethod
+    def _zone_key(cls, zone: Dict[str, Any]) -> Tuple[Any, ...]:
+        code = zone.get("black_spot_code")
+        if code:
+            return ("code", str(code).strip().lower())
+        return (
+            "loc",
+            str(zone.get("name") or "").strip().lower(),
+            str(zone.get("state") or "").strip().lower(),
+            str(zone.get("district") or "").strip().lower(),
+            str(zone.get("highway") or "").strip().lower(),
+        )
+
+    @classmethod
     def set_zones(cls, zones: List[Dict[str, Any]]) -> None:
-        cls._zones = zones
+        """Replace all in-memory zones (intended for controlled startup or test setup only)."""
+        cls._zones = list(zones)
+
+    @classmethod
+    def upsert_zones(cls, zones: List[Dict[str, Any]]) -> Tuple[int, int]:
+        """Safely merge zones without overwriting unrelated existing records.
+
+        Returns:
+            Tuple of (inserted_count, updated_count)
+        """
+        index_by_key = {cls._zone_key(z): idx for idx, z in enumerate(cls._zones)}
+        inserted = 0
+        updated = 0
+        for zone in zones:
+            key = cls._zone_key(zone)
+            if key in index_by_key:
+                existing = cls._zones[index_by_key[key]]
+                merged = dict(existing)
+                merged.update(zone)
+                # Preserve existing ID on update for reference stability
+                if existing.get("id"):
+                    merged["id"] = existing["id"]
+                cls._zones[index_by_key[key]] = merged
+                updated += 1
+            else:
+                cls._zones.append(dict(zone))
+                index_by_key[key] = len(cls._zones) - 1
+                inserted += 1
+        return inserted, updated
 
     @classmethod
     def get_zones(cls) -> List[Dict[str, Any]]:
@@ -304,31 +345,64 @@ class DataService:
         df = self.read_csv(file_path)
         return self.process_dataframe(df)
 
-    def import_records(self, records: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Inserts records into Supabase or fallback in-memory store."""
+    def import_records(
+        self, records: List[Dict[str, Any]], replace: bool = False
+    ) -> Dict[str, Any]:
+        """Safely upserts/merges accident zone records into Supabase or in-memory store.
+
+        By default (replace=False), existing records are preserved and never wiped.
+        """
         if not records:
-            return {"inserted": 0, "status": "NO_RECORDS"}
+            return {"inserted": 0, "updated": 0, "status": "NO_RECORDS"}
 
         if is_supabase_configured() and self.supabase:
             try:
-                # Strip generated 'id' to allow Supabase to use its default UUID generator,
-                # or pass if desired. We include id for deterministic reference.
-                response = self.supabase.table("accident_zones").insert(records).execute()
+                # Upsert safely by black_spot_code when present, otherwise insert
+                with_code = [r for r in records if r.get("black_spot_code")]
+                without_code = [r for r in records if not r.get("black_spot_code")]
+                if with_code:
+                    self.supabase.table("accident_zones").upsert(
+                        with_code, on_conflict="black_spot_code"
+                    ).execute()
+                if without_code:
+                    self.supabase.table("accident_zones").insert(without_code).execute()
                 return {
                     "inserted": len(records),
                     "target": "SUPABASE",
-                    "status": "SUCCESS"
+                    "persistent": True,
+                    "status": "SUCCESS",
                 }
             except Exception as exc:
                 raise RuntimeError(f"Database insertion failed: {exc}") from exc
         else:
-            # Fallback to in-memory store for local testing/development
-            InMemoryZoneStore.set_zones(records)
+            if replace:
+                InMemoryZoneStore.set_zones(records)
+                return {
+                    "inserted": len(records),
+                    "updated": 0,
+                    "total": len(InMemoryZoneStore.get_zones()),
+                    "target": "IN_MEMORY_FALLBACK",
+                    "persistent": False,
+                    "status": "SUCCESS",
+                    "note": (
+                        "WARNING: Supabase credentials not configured. "
+                        "Data is stored in temporary in-memory fallback and will NOT persist across restarts."
+                    ),
+                }
+
+            inserted, updated = InMemoryZoneStore.upsert_zones(records)
             return {
-                "inserted": len(records),
+                "inserted": inserted,
+                "updated": updated,
+                "total": len(InMemoryZoneStore.get_zones()),
                 "target": "IN_MEMORY_FALLBACK",
+                "persistent": False,
                 "status": "SUCCESS",
-                "note": "Supabase credentials not configured in .env. Saved to in-memory store."
+                "note": (
+                    "WARNING: Supabase credentials not configured. "
+                    "Merged into temporary in-memory fallback store without replacing existing zones. "
+                    "Data will NOT persist across restarts."
+                ),
             }
 
 

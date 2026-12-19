@@ -7,7 +7,9 @@ import React, {
 } from "react";
 
 import { AccidentZone, ZoneStats } from "../types/zone";
-import { zoneService } from "../services/zoneService";
+import { AccidentHotspot } from "../types/accident";
+import { zoneService, DemoZone } from "../services/zoneService";
+import { accidentService } from "../services/accidentService";
 import { ZoneCard } from "./ZoneCard";
 
 import {
@@ -39,33 +41,25 @@ interface ZoneWithDistance {
   distanceMeters: number;
   distanceKm: number;
   isDemo?: boolean;
-}
-
-interface DemoZone {
-  id: string;
-  name: string;
-  state: string;
-  district: string;
-  highway: string;
-  latitude: number;
-  longitude: number;
-  severity: number;
-  warning_radius: number;
-  is_demo: boolean;
+  isSynthetic?: boolean;
 }
 
 export const ZoneList: React.FC<ZoneListProps> = ({
   currentLocation,
 }) => {
   const [zones, setZones] = useState<AccidentZone[]>([]);
+  const [hotspots, setHotspots] = useState<AccidentHotspot[]>([]);
   const [demoZones, setDemoZones] = useState<DemoZone[]>([]);
   const [stats, setStats] = useState<ZoneStats | null>(null);
+  const [storageInfo, setStorageInfo] = useState<{ mode: string; persistent: boolean } | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [selectedState, setSelectedState] = useState("");
   const [districtQuery, setDistrictQuery] = useState("");
+  const [sourceFilter, setSourceFilter] =
+    useState<"all" | "official" | "synthetic">("all");
 
   const [coordinateFilter, setCoordinateFilter] =
     useState<"all" | "with" | "without">("all");
@@ -77,11 +71,6 @@ export const ZoneList: React.FC<ZoneListProps> = ({
     setError(null);
 
     try {
-      const statsData =
-        await zoneService.fetchZoneStats();
-
-      setStats(statsData);
-
       const hasCoords =
         coordinateFilter === "with"
           ? true
@@ -89,43 +78,57 @@ export const ZoneList: React.FC<ZoneListProps> = ({
             ? false
             : undefined;
 
-      const response =
-        await zoneService.fetchZones({
-          state:
-            selectedState ||
-            undefined,
+      const [statsRes, zonesRes, demoRes, hotspotRes] = await Promise.allSettled([
+        zoneService.fetchZoneStats(),
+        zoneService.fetchZones({
+          state: selectedState || undefined,
+          district: districtQuery || undefined,
+          has_coordinates: hasCoords,
+          limit: 500,
+        }),
+        zoneService.fetchDemoZones(),
+        accidentService.fetchHotspots({
+          state: selectedState || undefined,
+          district: districtQuery || undefined,
+          radius_km: 5,
+        }),
+      ]);
 
-          district:
-            districtQuery ||
-            undefined,
-
-          has_coordinates:
-            hasCoords,
-        });
-
-      setZones(response.zones);
-
-      const demoResponse =
-        await fetch("/api/demo-zones", {
-          headers: {
-            Accept: "application/json",
-          },
-        });
-
-      if (!demoResponse.ok) {
-        throw new Error(
-          `Demo GPS API returned ${demoResponse.status}`
-        );
+      if (statsRes.status === "fulfilled") {
+        setStats(statsRes.value);
       }
 
-      const demoData =
-        await demoResponse.json();
+      if (zonesRes.status === "fulfilled") {
+        setZones(zonesRes.value.zones);
+      } else {
+        throw zonesRes.reason;
+      }
 
-      setDemoZones(
-        Array.isArray(demoData.zones)
-          ? demoData.zones
-          : []
-      );
+      if (demoRes.status === "fulfilled") {
+        setDemoZones(
+          Array.isArray(demoRes.value.zones) ? demoRes.value.zones : []
+        );
+      } else {
+        console.warn("Demo GPS layer unavailable:", demoRes.reason);
+        setDemoZones([]);
+      }
+
+      if (hotspotRes.status === "fulfilled") {
+        setHotspots(
+          coordinateFilter === "without"
+            ? []
+            : Array.isArray(hotspotRes.value.hotspots)
+              ? hotspotRes.value.hotspots
+              : []
+        );
+        setStorageInfo({
+          mode: hotspotRes.value.storage_mode,
+          persistent: Boolean(hotspotRes.value.persistent),
+        });
+      } else {
+        console.warn("Accident hotspots unavailable:", hotspotRes.reason);
+        setHotspots([]);
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -603,7 +606,27 @@ export const ZoneList: React.FC<ZoneListProps> = ({
 
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+          {/* Source */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-2">
+              Source
+            </label>
+            <select
+              value={sourceFilter}
+              onChange={(e) =>
+                setSourceFilter(
+                  e.target.value as "all" | "official" | "synthetic"
+                )
+              }
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            >
+              <option value="all">All Sources</option>
+              <option value="official">Official 2024 Zones</option>
+              <option value="synthetic">Synthetic Demo Hotspots</option>
+            </select>
+          </div>
 
           {/* State */}
           <div>
@@ -715,36 +738,128 @@ export const ZoneList: React.FC<ZoneListProps> = ({
         </div>
       )}
 
+      {/* Storage fallback warning */}
+      {storageInfo && !storageInfo.persistent && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          <strong>Storage Mode: {storageInfo.mode}.</strong> Data is currently served from temporary in-memory fallback storage and will not persist across Render restarts until Supabase environment variables are configured.
+        </div>
+      )}
+
       {/* Zone list */}
       {!loading &&
         !error && (
-          <div className="space-y-4">
+          <div className="space-y-6">
+            {(sourceFilter === "all" || sourceFilter === "synthetic") &&
+              hotspots.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-orange-800">
+                      Aggregated Accident Hotspots ({hotspots.length})
+                    </h3>
+                    <span className="rounded-full bg-orange-100 border border-orange-200 px-2.5 py-0.5 text-xs font-bold text-orange-800">
+                      SYNTHETIC_DEMO_DATA — Not Verified Official Records
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {hotspots.map((hotspot) => (
+                      <div
+                        key={hotspot.hotspot_id}
+                        className="bg-white rounded-xl border border-orange-200 shadow-sm p-5"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                            {hotspot.record_status}
+                          </span>
+                          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                            Coordinates Available
+                          </span>
+                        </div>
+                        <h4 className="text-base font-bold text-slate-900">
+                          {hotspot.name}
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-0.5 mb-3">
+                          {hotspot.district}, {hotspot.state} &middot; Cluster radius {hotspot.cluster_radius_km} km
+                        </p>
+                        <div className="grid grid-cols-3 gap-2 text-center mb-3">
+                          <div className="rounded-lg bg-slate-50 border border-slate-100 p-2">
+                            <span className="text-[11px] text-slate-500 block">Accidents</span>
+                            <span className="font-extrabold text-slate-900">{hotspot.accident_count}</span>
+                          </div>
+                          <div className="rounded-lg bg-rose-50 border border-rose-100 p-2">
+                            <span className="text-[11px] text-rose-600 block">Fatalities</span>
+                            <span className="font-extrabold text-rose-700">{hotspot.total_fatalities}</span>
+                          </div>
+                          <div className="rounded-lg bg-amber-50 border border-amber-100 p-2">
+                            <span className="text-[11px] text-amber-700 block">Injuries</span>
+                            <span className="font-extrabold text-amber-800">{hotspot.total_injuries}</span>
+                          </div>
+                        </div>
+                        <div className="text-xs text-slate-600 space-y-1">
+                          <p>
+                            <strong>Severity:</strong> Fatal {hotspot.severity_distribution.Fatal ?? 0} &middot; Major {hotspot.severity_distribution.Major ?? 0} &middot; Minor {hotspot.severity_distribution.Minor ?? 0}
+                          </p>
+                          {hotspot.main_causes.length > 0 && (
+                            <p>
+                              <strong>Main Causes:</strong>{" "}
+                              {hotspot.main_causes.slice(0, 3).map((c) => `${c.label} (${c.count})`).join(", ")}
+                            </p>
+                          )}
+                          {hotspot.accident_types.length > 0 && (
+                            <p>
+                              <strong>Types:</strong>{" "}
+                              {hotspot.accident_types.slice(0, 3).map((t) => `${t.label} (${t.count})`).join(", ")}
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {hotspot.latitude.toFixed(5)}, {hotspot.longitude.toFixed(5)}
+                          </span>
+                          <span>Warning radius: {hotspot.warning_radius}m</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            {zones.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
-
-                <Database className="w-8 h-8 mx-auto text-slate-400" />
-
-                <p className="mt-3 font-semibold text-slate-700">
-                  No accident zones found
-                </p>
-
-                <p className="text-sm text-slate-500 mt-1">
-                  Try changing the filters.
-                </p>
-
+            {(sourceFilter === "all" || sourceFilter === "official") && (
+              <div className="space-y-4">
+                {sourceFilter === "all" && zones.length > 0 && (
+                  <h3 className="text-base font-bold text-slate-800">
+                    Official 2024 Accident Zones ({zones.length})
+                  </h3>
+                )}
+                {zones.length === 0 ? (
+                  <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
+                    <Database className="w-8 h-8 mx-auto text-slate-400" />
+                    <p className="mt-3 font-semibold text-slate-700">
+                      No official accident zones found
+                    </p>
+                    <p className="text-sm text-slate-500 mt-1">
+                      Try changing the filters.
+                    </p>
+                  </div>
+                ) : (
+                  zones.map((zone) => (
+                    <ZoneCard key={zone.id} zone={zone} />
+                  ))
+                )}
               </div>
-            ) : (
-              zones.map(
-                (zone) => (
-                  <ZoneCard
-                    key={zone.id}
-                    zone={zone}
-                  />
-                )
-              )
             )}
 
+            {sourceFilter === "synthetic" && hotspots.length === 0 && (
+              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
+                <Database className="w-8 h-8 mx-auto text-slate-400" />
+                <p className="mt-3 font-semibold text-slate-700">
+                  No synthetic demo hotspots found
+                </p>
+                <p className="text-sm text-slate-500 mt-1">
+                  Try clearing state, district, or coordinate filters.
+                </p>
+              </div>
+            )}
           </div>
         )}
 

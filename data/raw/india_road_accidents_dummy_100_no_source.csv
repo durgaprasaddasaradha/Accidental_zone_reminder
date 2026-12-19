@@ -1,0 +1,101 @@
+accident_id,accident_datetime,state,district_or_city,latitude,longitude,road_type,accident_type,primary_cause,weather,severity,vehicles_involved,persons_injured,persons_killed,record_status
+DEMO-0001,2025-04-25 10:45:00,Andhra Pradesh,Visakhapatnam,17.653551,83.202752,National Highway,Collision,Road condition,Clear,Major,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0002,2025-04-13 04:10:00,Karnataka,Mysuru,12.296175,76.606258,National Highway,Rear-end collision,Unsafe overtaking,Rain,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0003,2025-06-22 09:29:00,Uttar Pradesh,Lucknow,26.835518,80.922084,Urban Road,Collision,Unsafe overtaking,Clear,Minor,1,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0004,2025-07-13 08:41:00,West Bengal,Kolkata,22.575136,88.397018,National Highway,Rear-end collision,Poor visibility,Fog,Major,2,2,1,SYNTHETIC_DEMO_DATA
+DEMO-0005,2025-02-21 18:58:00,Tamil Nadu,Coimbatore,11.050766,76.980672,State Highway,Pedestrian collision,Unsafe overtaking,Fog,Minor,3,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0006,2025-05-06 11:34:00,Andhra Pradesh,Vijayawada,16.513839,80.62498,Urban Road,Single-vehicle crash,Unsafe overtaking,Fog,Fatal,1,5,2,SYNTHETIC_DEMO_DATA
+DEMO-0007,2025-07-25 15:08:00,Karnataka,Mysuru,12.318326,76.660753,District Road,Collision,Distracted driving,Fog,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0008,2025-10-16 00:23:00,Telangana,Hyderabad,17.368542,78.468964,State Highway,Pedestrian collision,Road condition,Cloudy,Fatal,2,2,4,SYNTHETIC_DEMO_DATA
+DEMO-0009,2025-02-26 11:13:00,Rajasthan,Jaipur,26.911946,75.805205,District Road,Vehicle overturning,Unknown,Cloudy,Major,3,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0010,2025-03-01 05:16:00,Gujarat,Ahmedabad,23.047755,72.537204,Urban Road,Rear-end collision,Unknown,Fog,Major,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0011,2025-05-15 23:05:00,Telangana,Warangal,17.965661,79.625867,State Highway,Vehicle overturning,Signal violation,Clear,Fatal,2,5,3,SYNTHETIC_DEMO_DATA
+DEMO-0012,2025-09-29 06:01:00,Maharashtra,Pune,18.538776,73.859457,Urban Road,Rear-end collision,Poor visibility,Cloudy,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0013,2025-02-10 08:55:00,Andhra Pradesh,Rajahmundry,16.982361,81.808715,District Road,Single-vehicle crash,Unknown,Clear,Fatal,2,1,2,SYNTHETIC_DEMO_DATA
+DEMO-0014,2025-04-20 00:24:00,Tamil Nadu,Chennai,13.084637,80.278162,Urban Road,Vehicle overturning,Road condition,Fog,Minor,4,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0015,2025-02-02 17:32:00,Rajasthan,Jaipur,26.909004,75.769653,National Highway,Collision,Signal violation,Rain,Major,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0016,2025-02-06 23:32:00,Andhra Pradesh,Vijayawada,16.534579,80.673174,District Road,Vehicle overturning,Poor visibility,Cloudy,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0017,2025-02-20 04:29:00,Kerala,Kochi,9.952725,76.245629,National Highway,Single-vehicle crash,Poor visibility,Cloudy,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0018,2025-02-25 14:29:00,Andhra Pradesh,Rajahmundry,16.993683,81.792751,Urban Road,Vehicle overturning,Distracted driving,Cloudy,Minor,4,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0019,2025-10-09 09:20:00,Karnataka,Mysuru,12.322014,76.609677,District Road,Collision,Road condition,Clear,Fatal,4,1,2,SYNTHETIC_DEMO_DATA
+DEMO-0020,2025-01-31 11:37:00,Kerala,Kochi,9.911162,76.260373,Urban Road,Single-vehicle crash,Overspeeding,Cloudy,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0021,2025-04-08 16:07:00,Gujarat,Ahmedabad,23.033831,72.570467,District Road,Vehicle overturning,Overspeeding,Clear,Major,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0022,2025-04-06 08:20:00,Andhra Pradesh,Rajahmundry,17.032755,81.774608,State Highway,Rear-end collision,Overspeeding,Rain,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0023,2025-10-17 23:50:00,Odisha,Bhubaneswar,20.266839,85.835516,Urban Road,Pedestrian collision,Poor visibility,Rain,Major,4,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0024,2025-06-11 08:28:00,Telangana,Hyderabad,17.397018,78.4727,Urban Road,Collision,Unsafe overtaking,Clear,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0025,2025-07-09 15:43:00,Maharashtra,Pune,18.54706,73.883249,National Highway,Vehicle overturning,Unsafe overtaking,Fog,Major,3,6,1,SYNTHETIC_DEMO_DATA
+DEMO-0026,2025-03-01 09:39:00,Andhra Pradesh,Visakhapatnam,17.717525,83.1929,Urban Road,Rear-end collision,Distracted driving,Fog,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0027,2025-01-27 09:09:00,Tamil Nadu,Chennai,13.083079,80.253278,State Highway,Single-vehicle crash,Unknown,Fog,Minor,3,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0028,2025-08-08 01:08:00,Telangana,Warangal,17.985786,79.597718,National Highway,Collision,Overspeeding,Clear,Fatal,3,4,2,SYNTHETIC_DEMO_DATA
+DEMO-0029,2025-01-22 16:31:00,Madhya Pradesh,Bhopal,23.263577,77.407685,State Highway,Pedestrian collision,Unknown,Clear,Fatal,1,5,2,SYNTHETIC_DEMO_DATA
+DEMO-0030,2025-07-29 03:11:00,Maharashtra,Pune,18.540008,73.883589,National Highway,Vehicle overturning,Distracted driving,Rain,Fatal,2,3,2,SYNTHETIC_DEMO_DATA
+DEMO-0031,2025-12-09 14:28:00,Maharashtra,Mumbai,19.095767,72.87152,District Road,Pedestrian collision,Distracted driving,Clear,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0032,2025-06-06 13:46:00,Karnataka,Bengaluru,12.993761,77.591821,National Highway,Vehicle overturning,Overspeeding,Rain,Minor,3,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0033,2025-10-02 17:18:00,Maharashtra,Pune,18.530304,73.849677,National Highway,Collision,Overspeeding,Fog,Minor,1,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0034,2025-06-10 20:53:00,Odisha,Bhubaneswar,20.291519,85.840498,State Highway,Rear-end collision,Signal violation,Clear,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0035,2025-10-04 05:26:00,Andhra Pradesh,Rajahmundry,17.015115,81.769118,Urban Road,Vehicle overturning,Poor visibility,Cloudy,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0036,2025-06-09 04:45:00,Andhra Pradesh,Visakhapatnam,17.702183,83.204523,State Highway,Single-vehicle crash,Poor visibility,Cloudy,Major,4,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0037,2025-11-13 01:25:00,Delhi,New Delhi,28.626312,77.237196,District Road,Pedestrian collision,Unsafe overtaking,Clear,Minor,3,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0038,2025-09-19 22:09:00,West Bengal,Kolkata,22.568525,88.376194,Urban Road,Vehicle overturning,Road condition,Clear,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0039,2025-04-12 11:01:00,Karnataka,Mysuru,12.307896,76.620125,District Road,Collision,Overspeeding,Rain,Fatal,2,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0040,2025-12-03 05:28:00,Delhi,New Delhi,28.613506,77.191079,District Road,Collision,Unknown,Clear,Major,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0041,2025-08-22 10:33:00,Gujarat,Ahmedabad,23.004944,72.595784,District Road,Single-vehicle crash,Road condition,Fog,Fatal,4,4,4,SYNTHETIC_DEMO_DATA
+DEMO-0042,2025-05-13 14:26:00,Telangana,Warangal,17.985956,79.592327,National Highway,Pedestrian collision,Unknown,Cloudy,Major,3,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0043,2025-10-04 08:45:00,Karnataka,Mysuru,12.27982,76.62678,State Highway,Vehicle overturning,Distracted driving,Rain,Minor,1,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0044,2025-08-01 08:07:00,Uttar Pradesh,Lucknow,26.840232,80.949183,National Highway,Vehicle overturning,Unknown,Cloudy,Minor,4,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0045,2025-07-19 20:18:00,Kerala,Kochi,9.896613,76.256923,District Road,Rear-end collision,Road condition,Rain,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0046,2025-07-27 11:38:00,Andhra Pradesh,Kakinada,16.98132,82.259321,District Road,Single-vehicle crash,Distracted driving,Clear,Fatal,2,0,1,SYNTHETIC_DEMO_DATA
+DEMO-0047,2025-06-17 13:13:00,West Bengal,Kolkata,22.550321,88.347111,District Road,Single-vehicle crash,Poor visibility,Fog,Major,3,4,0,SYNTHETIC_DEMO_DATA
+DEMO-0048,2025-01-27 17:56:00,Andhra Pradesh,Vijayawada,16.504121,80.665432,National Highway,Vehicle overturning,Road condition,Clear,Major,2,2,1,SYNTHETIC_DEMO_DATA
+DEMO-0049,2025-05-03 10:18:00,Karnataka,Bengaluru,12.995346,77.603093,Urban Road,Single-vehicle crash,Road condition,Clear,Major,3,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0050,2025-02-28 11:35:00,Telangana,Warangal,17.976312,79.626561,State Highway,Pedestrian collision,Overspeeding,Clear,Fatal,1,3,4,SYNTHETIC_DEMO_DATA
+DEMO-0051,2025-02-23 05:47:00,Madhya Pradesh,Bhopal,23.273243,77.421507,Urban Road,Pedestrian collision,Unknown,Clear,Major,4,2,1,SYNTHETIC_DEMO_DATA
+DEMO-0052,2025-01-07 20:20:00,Maharashtra,Pune,18.490227,73.867028,State Highway,Single-vehicle crash,Overspeeding,Cloudy,Fatal,4,5,4,SYNTHETIC_DEMO_DATA
+DEMO-0053,2025-05-20 03:01:00,Telangana,Warangal,17.985266,79.626683,Urban Road,Rear-end collision,Unknown,Cloudy,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0054,2025-08-19 14:19:00,Karnataka,Mysuru,12.318951,76.610466,Urban Road,Single-vehicle crash,Signal violation,Cloudy,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0055,2025-06-24 15:32:00,Kerala,Kochi,9.911048,76.288148,National Highway,Rear-end collision,Road condition,Fog,Major,2,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0056,2025-12-20 22:15:00,Uttar Pradesh,Lucknow,26.8459,80.964272,District Road,Single-vehicle crash,Unsafe overtaking,Clear,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0057,2025-10-12 00:07:00,Tamil Nadu,Coimbatore,11.028277,76.946631,Urban Road,Pedestrian collision,Unsafe overtaking,Fog,Minor,3,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0058,2025-06-11 10:04:00,Tamil Nadu,Chennai,13.063838,80.28619,District Road,Rear-end collision,Unknown,Rain,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0059,2025-05-25 09:25:00,Madhya Pradesh,Bhopal,23.293262,77.414325,National Highway,Vehicle overturning,Poor visibility,Rain,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0060,2025-05-31 05:48:00,Tamil Nadu,Chennai,13.050886,80.239517,Urban Road,Vehicle overturning,Road condition,Cloudy,Minor,4,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0061,2025-01-27 14:37:00,Kerala,Kochi,9.927033,76.245205,National Highway,Single-vehicle crash,Overspeeding,Clear,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0062,2025-02-13 14:28:00,Telangana,Hyderabad,17.40678,78.518139,District Road,Collision,Signal violation,Cloudy,Major,4,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0063,2025-08-08 16:25:00,West Bengal,Kolkata,22.558415,88.370097,State Highway,Rear-end collision,Signal violation,Clear,Major,2,2,1,SYNTHETIC_DEMO_DATA
+DEMO-0064,2025-03-31 00:50:00,Tamil Nadu,Chennai,13.09393,80.246694,District Road,Collision,Distracted driving,Clear,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0065,2025-12-26 21:29:00,Andhra Pradesh,Rajahmundry,16.981703,81.818487,National Highway,Collision,Road condition,Rain,Fatal,2,3,2,SYNTHETIC_DEMO_DATA
+DEMO-0066,2025-02-06 08:02:00,Telangana,Hyderabad,17.413589,78.509564,District Road,Vehicle overturning,Unknown,Fog,Major,1,4,1,SYNTHETIC_DEMO_DATA
+DEMO-0067,2025-05-20 23:04:00,West Bengal,Kolkata,22.585807,88.377881,District Road,Rear-end collision,Unsafe overtaking,Cloudy,Minor,3,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0068,2025-12-13 01:38:00,Odisha,Bhubaneswar,20.278626,85.795893,District Road,Rear-end collision,Overspeeding,Fog,Major,3,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0069,2025-09-09 09:06:00,Telangana,Warangal,18.003686,79.589612,National Highway,Single-vehicle crash,Poor visibility,Cloudy,Minor,2,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0070,2025-12-06 19:40:00,Maharashtra,Mumbai,19.069815,72.877383,Urban Road,Rear-end collision,Overspeeding,Cloudy,Minor,1,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0071,2025-01-02 04:26:00,Delhi,New Delhi,28.639444,77.231745,Urban Road,Rear-end collision,Unsafe overtaking,Cloudy,Minor,4,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0072,2025-10-09 10:28:00,West Bengal,Kolkata,22.590799,88.343149,State Highway,Pedestrian collision,Unsafe overtaking,Cloudy,Minor,2,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0073,2025-02-17 13:40:00,Tamil Nadu,Coimbatore,11.020359,76.959458,Urban Road,Collision,Unsafe overtaking,Clear,Major,3,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0074,2025-05-05 21:35:00,Uttar Pradesh,Lucknow,26.870131,80.979817,State Highway,Rear-end collision,Distracted driving,Cloudy,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0075,2025-06-24 23:19:00,Tamil Nadu,Chennai,13.101787,80.295509,District Road,Pedestrian collision,Unknown,Clear,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0076,2025-10-11 00:32:00,West Bengal,Kolkata,22.575301,88.353059,District Road,Single-vehicle crash,Unsafe overtaking,Fog,Major,2,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0077,2025-12-28 19:00:00,Uttar Pradesh,Lucknow,26.814755,80.963329,State Highway,Single-vehicle crash,Road condition,Rain,Minor,3,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0078,2025-09-27 21:35:00,Andhra Pradesh,Visakhapatnam,17.712993,83.214321,State Highway,Collision,Road condition,Rain,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0079,2025-11-17 05:38:00,Kerala,Kochi,9.950907,76.250852,District Road,Single-vehicle crash,Road condition,Clear,Major,3,6,1,SYNTHETIC_DEMO_DATA
+DEMO-0080,2025-02-05 14:00:00,Kerala,Kochi,9.957267,76.234813,National Highway,Pedestrian collision,Distracted driving,Clear,Minor,4,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0081,2025-01-24 17:04:00,Telangana,Warangal,17.98248,79.62234,State Highway,Collision,Poor visibility,Fog,Minor,4,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0082,2025-03-31 08:41:00,Madhya Pradesh,Bhopal,23.272626,77.390204,State Highway,Rear-end collision,Unknown,Cloudy,Major,2,5,0,SYNTHETIC_DEMO_DATA
+DEMO-0083,2025-12-08 06:19:00,West Bengal,Kolkata,22.582253,88.36107,Urban Road,Single-vehicle crash,Poor visibility,Rain,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0084,2025-07-16 22:29:00,Tamil Nadu,Chennai,13.079679,80.256849,Urban Road,Collision,Distracted driving,Cloudy,Major,1,4,1,SYNTHETIC_DEMO_DATA
+DEMO-0085,2025-12-18 07:40:00,Delhi,New Delhi,28.598114,77.213615,Urban Road,Rear-end collision,Road condition,Cloudy,Major,2,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0086,2025-12-05 05:14:00,Karnataka,Bengaluru,12.980062,77.607044,District Road,Vehicle overturning,Road condition,Clear,Fatal,1,2,1,SYNTHETIC_DEMO_DATA
+DEMO-0087,2025-06-01 17:09:00,Madhya Pradesh,Bhopal,23.25044,77.386799,Urban Road,Single-vehicle crash,Distracted driving,Rain,Minor,3,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0088,2025-09-04 16:04:00,Telangana,Warangal,17.951888,79.616828,State Highway,Pedestrian collision,Unknown,Clear,Minor,2,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0089,2025-07-07 09:04:00,Delhi,New Delhi,28.646609,77.230321,Urban Road,Single-vehicle crash,Overspeeding,Fog,Minor,3,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0090,2025-07-10 09:41:00,Madhya Pradesh,Bhopal,23.251572,77.422298,State Highway,Vehicle overturning,Unsafe overtaking,Clear,Major,1,4,1,SYNTHETIC_DEMO_DATA
+DEMO-0091,2025-07-29 09:58:00,West Bengal,Kolkata,22.601257,88.350053,National Highway,Vehicle overturning,Overspeeding,Clear,Minor,1,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0092,2025-08-21 18:39:00,Karnataka,Mysuru,12.322908,76.613896,District Road,Rear-end collision,Unsafe overtaking,Rain,Fatal,3,3,1,SYNTHETIC_DEMO_DATA
+DEMO-0093,2025-08-16 14:03:00,Andhra Pradesh,Rajahmundry,17.01382,81.784209,Urban Road,Pedestrian collision,Overspeeding,Fog,Minor,1,3,0,SYNTHETIC_DEMO_DATA
+DEMO-0094,2025-08-21 09:07:00,Delhi,New Delhi,28.598212,77.241774,State Highway,Vehicle overturning,Road condition,Clear,Minor,2,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0095,2025-10-11 13:04:00,Madhya Pradesh,Bhopal,23.239264,77.435687,National Highway,Rear-end collision,Distracted driving,Rain,Minor,3,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0096,2025-03-31 09:45:00,Telangana,Hyderabad,17.419127,78.489515,Urban Road,Collision,Distracted driving,Clear,Minor,1,1,0,SYNTHETIC_DEMO_DATA
+DEMO-0097,2025-08-04 23:57:00,Telangana,Warangal,17.952476,79.567973,National Highway,Collision,Road condition,Clear,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0098,2025-12-04 23:47:00,Rajasthan,Jaipur,26.892908,75.795357,District Road,Pedestrian collision,Unsafe overtaking,Clear,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0099,2025-02-07 08:45:00,Andhra Pradesh,Visakhapatnam,17.686119,83.247179,Urban Road,Pedestrian collision,Signal violation,Rain,Minor,4,2,0,SYNTHETIC_DEMO_DATA
+DEMO-0100,2025-11-06 20:41:00,Odisha,Bhubaneswar,20.298239,85.82126,State Highway,Collision,Unknown,Clear,Major,4,6,1,SYNTHETIC_DEMO_DATA

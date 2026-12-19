@@ -33,6 +33,11 @@ import LocationTracker, {
 import AccidentMap from "./modules/map/AccidentMap";
 
 import { zoneService } from "./modules/data/services/zoneService";
+import { accidentService } from "./modules/data/services/accidentService";
+import {
+  AccidentHotspot,
+  AccidentStatsResponse,
+} from "./modules/data/types/accident";
 
 type Page =
   | "dashboard"
@@ -236,6 +241,33 @@ const App: React.FC = () => {
   const [monitorLoading, setMonitorLoading] =
     useState(false);
 
+  const [accidentStats, setAccidentStats] =
+    useState<AccidentStatsResponse | null>(null);
+
+  const [accidentHotspots, setAccidentHotspots] =
+    useState<AccidentHotspot[]>([]);
+
+  const [accidentLoading, setAccidentLoading] =
+    useState(false);
+
+  const [accidentError, setAccidentError] =
+    useState("");
+
+  const [accStateFilter, setAccStateFilter] =
+    useState("");
+
+  const [accSeverityFilter, setAccSeverityFilter] =
+    useState("");
+
+  const [accSourceFilter, setAccSourceFilter] =
+    useState("");
+
+  const [accStartDate, setAccStartDate] =
+    useState("");
+
+  const [accEndDate, setAccEndDate] =
+    useState("");
+
   const [uploadFileName, setUploadFileName] =
     useState("");
 
@@ -379,19 +411,7 @@ const loadAnalysisData = async () => {
     setMonitorLoading(true);
 
     try {
-      const response = await fetch(
-        "/api/demo-zones"
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          "Could not load demo zones."
-        );
-      }
-
-      const data = (await response.json()) as {
-        zones?: MonitorZone[];
-      };
+      const data = await zoneService.fetchDemoZones();
 
       setMonitorZones(
         Array.isArray(data.zones)
@@ -410,10 +430,53 @@ const loadAnalysisData = async () => {
     }
   };
 
+  const loadAccidentAnalytics = async (overrides?: {
+    state?: string;
+    severity?: string;
+    source?: string;
+    start_date?: string;
+    end_date?: string;
+  }) => {
+    setAccidentLoading(true);
+    setAccidentError("");
+
+    const params = {
+      state: (overrides?.state ?? accStateFilter) || undefined,
+      severity: (overrides?.severity ?? accSeverityFilter) || undefined,
+      source: (overrides?.source ?? accSourceFilter) || undefined,
+      start_date: (overrides?.start_date ?? accStartDate) || undefined,
+      end_date: (overrides?.end_date ?? accEndDate) || undefined,
+      radius_km: 5,
+    };
+
+    try {
+      const [statsRes, hotspotsRes] = await Promise.all([
+        accidentService.fetchStats(params),
+        accidentService.fetchHotspots(params),
+      ]);
+      setAccidentStats(statsRes);
+      setAccidentHotspots(
+        Array.isArray(hotspotsRes.hotspots) ? hotspotsRes.hotspots : []
+      );
+    } catch (error) {
+      console.error("Failed to load accident analytics:", error);
+      setAccidentStats(null);
+      setAccidentHotspots([]);
+      setAccidentError(
+        error instanceof Error
+          ? error.message
+          : "Failed to load individual accident record analytics."
+      );
+    } finally {
+      setAccidentLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadZoneStats();
     loadAnalysisData();
     loadMonitorZones();
+    loadAccidentAnalytics();
   }, []);
 
   /*
@@ -795,6 +858,55 @@ const loadAnalysisData = async () => {
                   <Shield className="w-6 h-6" />
                 }
               />
+            </section>
+
+            <section className="rounded-2xl border border-orange-200 bg-orange-50/60 p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                    SYNTHETIC_DEMO_DATA — Not Official Records
+                  </span>
+                  <h2 className="text-lg font-bold text-slate-900 mt-1.5">
+                    Individual Accident Records Overview
+                  </h2>
+                </div>
+                <span
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                    accidentStats?.persistent
+                      ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                      : "bg-amber-100 text-amber-800 border border-amber-200"
+                  }`}
+                >
+                  Storage: {accidentStats?.storage_mode ?? "LOADING"}
+                  {accidentStats && !accidentStats.persistent ? " (Non-Persistent)" : ""}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="bg-white rounded-xl border border-orange-100 p-4">
+                  <p className="text-xs text-slate-500">Demo Accident Records</p>
+                  <p className="text-2xl font-extrabold text-orange-700 mt-1">
+                    {accidentStats ? formatNumber(accidentStats.total_records) : "—"}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-orange-100 p-4">
+                  <p className="text-xs text-slate-500">Aggregated Hotspots</p>
+                  <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                    {accidentStats ? formatNumber(accidentStats.hotspot_count) : "—"}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-orange-100 p-4">
+                  <p className="text-xs text-slate-500">Demo Fatalities</p>
+                  <p className="text-2xl font-extrabold text-rose-700 mt-1">
+                    {accidentStats ? formatNumber(accidentStats.total_fatalities) : "—"}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-orange-100 p-4">
+                  <p className="text-xs text-slate-500">Demo Injuries</p>
+                  <p className="text-2xl font-extrabold text-amber-700 mt-1">
+                    {accidentStats ? formatNumber(accidentStats.total_injuries) : "—"}
+                  </p>
+                </div>
+              </div>
             </section>
 
             <section>
@@ -1260,13 +1372,14 @@ const loadAnalysisData = async () => {
                 onClick={() => {
                   loadZoneStats();
                   loadAnalysisData();
+                  loadAccidentAnalytics();
                 }}
-                disabled={analysisLoading}
+                disabled={analysisLoading || accidentLoading}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-3 text-sm font-semibold hover:bg-indigo-700 disabled:opacity-60"
               >
                 <RefreshCw
                   className={
-                    analysisLoading
+                    analysisLoading || accidentLoading
                       ? "w-4 h-4 animate-spin"
                       : "w-4 h-4"
                   }
@@ -1680,6 +1793,381 @@ const loadAnalysisData = async () => {
                     </table>
                   </div>
                 </ChartCard>
+
+                {/* ===================================================== */}
+                {/* SYNTHETIC DEMO INDIVIDUAL ACCIDENT RECORDS ANALYTICS  */}
+                {/* ===================================================== */}
+                <section className="space-y-6 pt-4 border-t-2 border-orange-200">
+                  <div className="bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 border border-orange-300">
+                        SYNTHETIC_DEMO_DATA — NOT VERIFIED GOVERNMENT RECORDS
+                      </span>
+                      <h2 className="text-xl font-extrabold text-slate-900 mt-2">
+                        Individual Accident Records &amp; Hotspot Analytics
+                      </h2>
+                      <p className="text-sm text-slate-600 mt-1">
+                        Aggregated separately from the 74 official 2024 MoRTH accident zones.
+                      </p>
+                    </div>
+                    {accidentStats && (
+                      <div className="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-orange-200 text-slate-700">
+                        Storage: <strong>{accidentStats.storage_mode}</strong>
+                        {!accidentStats.persistent && (
+                          <span className="block text-amber-700 mt-0.5">
+                            Temporary fallback — configure Supabase for persistence
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Filters */}
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          State
+                        </label>
+                        <input
+                          type="text"
+                          value={accStateFilter}
+                          onChange={(e) => setAccStateFilter(e.target.value)}
+                          placeholder="e.g. Karnataka"
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          Severity
+                        </label>
+                        <select
+                          value={accSeverityFilter}
+                          onChange={(e) => setAccSeverityFilter(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                        >
+                          <option value="">All</option>
+                          <option value="Fatal">Fatal</option>
+                          <option value="Major">Major</option>
+                          <option value="Minor">Minor</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          Source
+                        </label>
+                        <input
+                          type="text"
+                          value={accSourceFilter}
+                          onChange={(e) => setAccSourceFilter(e.target.value)}
+                          placeholder="SYNTHETIC_DEMO_DATA"
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          Start Date
+                        </label>
+                        <input
+                          type="date"
+                          value={accStartDate}
+                          onChange={(e) => setAccStartDate(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          End Date
+                        </label>
+                        <input
+                          type="date"
+                          value={accEndDate}
+                          onChange={(e) => setAccEndDate(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => loadAccidentAnalytics()}
+                          disabled={accidentLoading}
+                          className="flex-1 rounded-lg bg-orange-600 text-white px-3 py-2 text-sm font-semibold hover:bg-orange-700 disabled:opacity-60"
+                        >
+                          Apply
+                        </button>
+                        <button
+                          onClick={() => {
+                            setAccStateFilter("");
+                            setAccSeverityFilter("");
+                            setAccSourceFilter("");
+                            setAccStartDate("");
+                            setAccEndDate("");
+                            loadAccidentAnalytics({
+                              state: "",
+                              severity: "",
+                              source: "",
+                              start_date: "",
+                              end_date: "",
+                            });
+                          }}
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {accidentError && (
+                    <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-700">
+                      {accidentError}
+                    </div>
+                  )}
+
+                  {accidentLoading && !accidentStats ? (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                      <RefreshCw className="w-7 h-7 text-orange-600 animate-spin mx-auto" />
+                      <p className="mt-3 text-sm text-slate-500">
+                        Loading synthetic accident record analytics...
+                      </p>
+                    </div>
+                  ) : accidentStats && accidentStats.total_records === 0 ? (
+                    <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+                      No accident records match the selected filters.
+                    </div>
+                  ) : accidentStats ? (
+                    <>
+                      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <AnalysisStat
+                          title="Records"
+                          value={formatNumber(accidentStats.total_records)}
+                          icon={<FileSpreadsheet className="w-5 h-5" />}
+                        />
+                        <AnalysisStat
+                          title="Hotspots"
+                          value={formatNumber(accidentStats.hotspot_count)}
+                          icon={<MapPin className="w-5 h-5" />}
+                        />
+                        <AnalysisStat
+                          title="Fatalities"
+                          value={formatNumber(accidentStats.total_fatalities)}
+                          icon={<AlertTriangle className="w-5 h-5" />}
+                        />
+                        <AnalysisStat
+                          title="Injuries"
+                          value={formatNumber(accidentStats.total_injuries)}
+                          icon={<Activity className="w-5 h-5" />}
+                        />
+                        <AnalysisStat
+                          title="Vehicles"
+                          value={formatNumber(accidentStats.total_vehicles_involved)}
+                          icon={<TrendingUp className="w-5 h-5" />}
+                        />
+                        <AnalysisStat
+                          title="Districts"
+                          value={formatNumber(accidentStats.districts_count)}
+                          icon={<Database className="w-5 h-5" />}
+                        />
+                      </section>
+
+                      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <ChartCard
+                          title="Demo Severity Distribution"
+                          description="Fatal, Major, and Minor synthetic incidents."
+                          icon={<PieChart className="w-5 h-5" />}
+                        >
+                          <div className="space-y-4">
+                            {(["Fatal", "Major", "Minor"] as const).map((sev) => {
+                              const count = accidentStats.severity_distribution[sev] ?? 0;
+                              const pct =
+                                accidentStats.total_records > 0
+                                  ? (count / accidentStats.total_records) * 100
+                                  : 0;
+                              const color =
+                                sev === "Fatal"
+                                  ? "bg-red-500"
+                                  : sev === "Major"
+                                    ? "bg-orange-500"
+                                    : "bg-amber-400";
+                              return (
+                                <div key={sev}>
+                                  <div className="flex justify-between text-sm mb-1">
+                                    <span className="font-medium">{sev}</span>
+                                    <span className="text-slate-500">
+                                      {count} ({pct.toFixed(1)}%)
+                                    </span>
+                                  </div>
+                                  <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${color}`}
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </ChartCard>
+
+                        <ChartCard
+                          title="Primary Causes (Synthetic Demo)"
+                          description="Reported primary causes across filtered records."
+                          icon={<BarChart3 className="w-5 h-5" />}
+                        >
+                          <div className="space-y-3">
+                            {accidentStats.primary_causes.map((item) => {
+                              const maxVal = Math.max(
+                                1,
+                                ...accidentStats.primary_causes.map((c) => c.count)
+                              );
+                              return (
+                                <div key={item.label}>
+                                  <div className="flex justify-between text-sm mb-1">
+                                    <span className="font-medium">{item.label}</span>
+                                    <span className="text-slate-500">{item.count}</span>
+                                  </div>
+                                  <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div
+                                      className="h-full bg-orange-500 rounded-full"
+                                      style={{ width: `${(item.count / maxVal) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </ChartCard>
+                      </section>
+
+                      <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <ChartCard
+                          title="Accident Types (Synthetic Demo)"
+                          description="Breakdown by collision/event category."
+                          icon={<TrendingUp className="w-5 h-5" />}
+                        >
+                          <div className="space-y-3">
+                            {accidentStats.accident_types.map((item) => {
+                              const maxVal = Math.max(
+                                1,
+                                ...accidentStats.accident_types.map((c) => c.count)
+                              );
+                              return (
+                                <div key={item.label}>
+                                  <div className="flex justify-between text-sm mb-1">
+                                    <span className="font-medium">{item.label}</span>
+                                    <span className="text-slate-500">{item.count}</span>
+                                  </div>
+                                  <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div
+                                      className="h-full bg-amber-600 rounded-full"
+                                      style={{ width: `${(item.count / maxVal) * 100}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </ChartCard>
+
+                        <ChartCard
+                          title="Road Types & Weather (Synthetic Demo)"
+                          description="Road classification and weather distribution."
+                          icon={<Activity className="w-5 h-5" />}
+                        >
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+                            <div>
+                              <p className="font-semibold text-slate-700 mb-2">Road Types</p>
+                              <div className="space-y-2">
+                                {accidentStats.road_types.map((r) => (
+                                  <div key={r.label} className="flex justify-between py-1 border-b border-slate-100">
+                                    <span>{r.label}</span>
+                                    <span className="font-bold">{r.count}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="font-semibold text-slate-700 mb-2">Weather</p>
+                              <div className="space-y-2">
+                                {accidentStats.weather_distribution.map((w) => (
+                                  <div key={w.label} className="flex justify-between py-1 border-b border-slate-100">
+                                    <span>{w.label}</span>
+                                    <span className="font-bold">{w.count}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </ChartCard>
+                      </section>
+
+                      <ChartCard
+                        title="Monthly Trend (Synthetic Demo)"
+                        description="Incidents, fatalities, and injuries grouped by month."
+                        icon={<TrendingUp className="w-5 h-5" />}
+                      >
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-200 text-left">
+                                <th className="py-2 pr-4">Month</th>
+                                <th className="py-2 px-4">Accidents</th>
+                                <th className="py-2 px-4">Fatalities</th>
+                                <th className="py-2 pl-4">Injuries</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {accidentStats.monthly_trend.map((m) => (
+                                <tr key={m.month} className="border-b border-slate-100">
+                                  <td className="py-2 pr-4 font-mono">{m.month}</td>
+                                  <td className="py-2 px-4 font-semibold">{m.accident_count}</td>
+                                  <td className="py-2 px-4 text-rose-700 font-semibold">{m.fatalities}</td>
+                                  <td className="py-2 pl-4 text-amber-700">{m.injuries}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </ChartCard>
+
+                      <ChartCard
+                        title="State-wise & Hotspot Breakdown (Synthetic Demo)"
+                        description="District/city hotspots generated via Haversine clustering (5 km radius)."
+                        icon={<TableProperties className="w-5 h-5" />}
+                      >
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-200 text-left">
+                                <th className="py-2 pr-4">State</th>
+                                <th className="py-2 px-4">District / City</th>
+                                <th className="py-2 px-4">Accidents</th>
+                                <th className="py-2 px-4">Fatalities</th>
+                                <th className="py-2 px-4">Injuries</th>
+                                <th className="py-2 pl-4">Dominant Severity</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {accidentHotspots.map((h) => (
+                                <tr key={h.hotspot_id} className="border-b border-slate-100">
+                                  <td className="py-2 pr-4 font-semibold">{h.state}</td>
+                                  <td className="py-2 px-4">{h.district}</td>
+                                  <td className="py-2 px-4 font-bold">{h.accident_count}</td>
+                                  <td className="py-2 px-4 text-rose-700">{h.total_fatalities}</td>
+                                  <td className="py-2 px-4 text-amber-700">{h.total_injuries}</td>
+                                  <td className="py-2 pl-4">
+                                    <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">
+                                      {h.dominant_severity}
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </ChartCard>
+                    </>
+                  ) : null}
+                </section>
               </>
             )}
           </div>
@@ -2003,6 +2491,38 @@ const loadAnalysisData = async () => {
                     need verified coordinates before they
                     can use these records.
                   </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-orange-50 border border-orange-200 rounded-2xl p-5">
+              <div className="flex gap-3">
+                <Database className="w-5 h-5 text-orange-600 shrink-0" />
+                <div>
+                  <p className="font-bold text-orange-900">
+                    Synthetic Demonstration Dataset (SYNTHETIC_DEMO_DATA)
+                  </p>
+                  <p className="text-sm text-orange-800 mt-1">
+                    Separate from the official 2024 MoRTH dataset:{" "}
+                    <strong>
+                      {accidentStats
+                        ? formatNumber(accidentStats.total_records)
+                        : "—"}
+                    </strong>{" "}
+                    individual synthetic accident records clustered into{" "}
+                    <strong>
+                      {accidentStats
+                        ? formatNumber(accidentStats.hotspot_count)
+                        : "—"}
+                    </strong>{" "}
+                    geographic hotspots. These are synthetic demonstration records and NOT verified government data.
+                  </p>
+                  {accidentStats && (
+                    <p className="text-xs font-semibold text-orange-900 mt-2">
+                      Backend Storage Mode: {accidentStats.storage_mode}{" "}
+                      ({accidentStats.persistent ? "Persistent Supabase Database" : "Temporary In-Memory Fallback"})
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

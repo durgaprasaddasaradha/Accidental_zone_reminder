@@ -6,10 +6,28 @@
  * Supabase is NEVER accessed directly from the client.
  */
 
+import { apiUrl } from '../../../config/api';
 import { AccidentZone, ZoneListResponse, ZoneQueryParams, ZoneStats } from '../types/zone';
 
-// Use environment variable if defined, otherwise relative path handled by Vite proxy or Vercel
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+export interface DemoZone {
+  id: string;
+  name: string;
+  state: string;
+  district: string;
+  highway: string;
+  latitude: number;
+  longitude: number;
+  severity: number;
+  warning_radius: number;
+  is_demo: boolean;
+}
+
+export interface DemoZoneListResponse {
+  demo: boolean;
+  source: string;
+  count: number;
+  zones: DemoZone[];
+}
 
 export const zoneService = {
   /**
@@ -35,7 +53,7 @@ export const zoneService = {
     }
 
     const queryString = searchParams.toString();
-    const url = `${API_BASE_URL}/api/zones${queryString ? `?${queryString}` : ''}`;
+    const url = apiUrl(`/api/zones${queryString ? `?${queryString}` : ''}`);
 
     const response = await fetch(url, {
       headers: {
@@ -52,10 +70,28 @@ export const zoneService = {
   },
 
   /**
+   * Retrieves simulated Demo GPS zones for proximity alert demonstration.
+   */
+  async fetchDemoZones(): Promise<DemoZoneListResponse> {
+    const url = apiUrl('/api/demo-zones');
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Demo GPS API returned ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  /**
    * Retrieves a single accident zone by its identifier.
    */
   async fetchZoneById(id: string): Promise<AccidentZone> {
-    const url = `${API_BASE_URL}/api/zones/${encodeURIComponent(id)}`;
+    const url = apiUrl(`/api/zones/${encodeURIComponent(id)}`);
     const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
@@ -74,7 +110,7 @@ export const zoneService = {
    * Retrieves aggregated summary statistics for accident black spots.
    */
   async fetchZoneStats(): Promise<ZoneStats> {
-    const url = `${API_BASE_URL}/api/zones/stats`;
+    const url = apiUrl('/api/zones/stats');
     const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
